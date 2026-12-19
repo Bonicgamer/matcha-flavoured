@@ -1,0 +1,15 @@
+name: Matcha Flavoured Accessable
+id: MF_Accesible
+extend: ../../beet-common.yml
+
+require:
+  - beet.contrib.extra_files
+
+meta:
+  load:
+    resource_pack: .
+  extra_files:
+    resource_pack:
+      - BUT_ITS_STILL_DARK.txt
+
+output: ../../build

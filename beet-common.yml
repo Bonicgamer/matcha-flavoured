@@ -1,0 +1,7 @@
+minecraft: "2006.4"
+
+require:
+  - beet.contrib.unknown_files
+pipeline:
+  - beet.contrib.load
+  - matcha_flavoured

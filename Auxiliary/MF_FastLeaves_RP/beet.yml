@@ -1,0 +1,9 @@
+name: Matcha Flavoured Fast Leaves
+id: MF_FastLeaves
+extend: ../../beet-common.yml
+
+meta:
+  load:
+    resource_pack: .
+
+output: ../../build
