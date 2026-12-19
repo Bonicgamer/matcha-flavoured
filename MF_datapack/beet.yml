@@ -1,0 +1,22 @@
+name: Matcha Flavoured
+id: MF
+extend: ../beet-common.yml
+
+pipeline:
+  - beet.contrib.render
+  - beet.contrib.copy_files
+
+meta:
+  copy_files:
+    data_pack:
+      .: ./*.md
+    resource_pack:
+      .: ../MF_resourcepack/*.md
+  load:
+    resource_pack: ../MF_resourcepack
+    data_pack: .
+  render:
+    data_pack:
+      functions: ["matcha:setup/load"]
+
+output: ../build
