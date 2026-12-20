@@ -58,6 +58,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Set new nightly tag
+        run: |
+          git tag -f nightly
+          git push -f origin nightly
+
       - name: Create Release Description
         run: |
           echo -n "This is an experimental release with the latest features and bugfixes, updated every day. Last commit: " >> nightly.txt
