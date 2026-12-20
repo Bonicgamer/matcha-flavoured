@@ -51,6 +51,13 @@ jobs:
           zip -0 -r ../../MF_mod.zip .
           mv ../../MF_mod.zip ../../build/MF_mod.jar
 
+      - name: Delete old release
+        run: |
+          gh release view nightly --json assets -q '.assets[].name' | \
+            xargs -I {} -- gh release delete-asset nightly '{}' -y
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Create Release Description
         run: |
           echo -n "This is an experimental release with the latest features and bugfixes, updated every day. Last commit: " >> nightly.txt
