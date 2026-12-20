@@ -1,0 +1,12 @@
+broadcast:
+  - Auxiliary/*_RP
+  - MF_datapack
+extend: beet.yml
+
+pipeline:
+  - matcha_flavoured.output
+
+meta:
+  autosave:
+    link: false
+  release: true
