@@ -18,30 +18,51 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Setup MF_resourcepack
-        run: |
-          cd MF_resourcepack
-          mkdir ../Auxiliary/MF_mod/resourcepacks
-          cp -r ./assets/ ../Auxiliary/MF_mod/
-          zip -r ../MF_resourcepack.zip .
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: latest-known
+          require-checksums: true
+          enable-cache: true
 
-      - name: Setup MF_datapack
-        run: |
-          cd MF_datapack
-          cp -r * ../Auxiliary/MF_mod
-          zip -r ../MF_datapack.zip .
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version-file: "pyproject.toml"
 
-      - name: Setup Auxilliary RPs
+      - name: Restore beet cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .beet_cache
+          key: ${{ runner.os }}-beet_cache
+
+      - name: Install the project
+        run: uv sync --locked --all-extras --dev
+
+      - name: Build all
         run: |
-          cd Auxiliary
-          cd MF_Accesible_RP && zip -r ../../MF_Accesible_RP.zip .
-          cd ../MF_FastLeaves_RP && zip -r ../../MF_FastLeaves_RP.zip .
+          uv run beet -p beet-nightly.yml build
 
       - name: Setup MF_mod
         run: |
+          mkdir Auxiliary/MF_mod/resourcepacks
           cd Auxiliary/MF_mod
+          unzip -o ../../build/MF_RP_*.zip
+          unzip -o ../../build/MF_DP_*.zip
           zip -0 -r ../../MF_mod.zip .
-          mv ../../MF_mod.zip ../../MF_mod.jar
+          mv ../../MF_mod.zip ../../build/MF_mod.jar
+
+      - name: Delete old release
+        run: |
+          gh release view nightly --json assets -q '.assets[].name' | \
+            xargs -I {} -- gh release delete-asset nightly '{}' -y
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set new nightly tag
+        run: |
+          git tag -f nightly
+          git push -f origin nightly
 
       - name: Create Release Description
         run: |
@@ -57,9 +78,4 @@ jobs:
           body_path: nightly.txt
           tag_name: nightly
           prerelease: true
-          files: |
-            MF_resourcepack.zip
-            MF_datapack.zip
-            MF_mod.jar
-            MF_Accesible_RP.zip
-            MF_FastLeaves_RP.zip
+          files: build/*
